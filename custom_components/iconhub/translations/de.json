@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "IconHub einrichten",
+        "description": "Fügt IconHub zu Home Assistant hinzu. Die Icon-Sets wählst du anschließend im IconHub-Panel aus."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "IconHub ist bereits eingerichtet. Es ist nur eine Instanz möglich."
+    }
+  }
+}
