@@ -1,6 +1,7 @@
 import { LitElement, html, css } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { formatTime, historyUrl } from "../helpers";
+import { localize, localizeTemplate } from "../localize";
 
 interface ChangedNames {
   count: number;
@@ -129,7 +130,10 @@ export class IconHubDownloadCard extends LitElement {
     this.auto_update_error = undefined;
     if (!Number.isInteger(days) || days < 1 || days > 365) {
       field.value = String(previous);
-      this.auto_update_error = "Enter a whole number of days from 1 to 365";
+      this.auto_update_error = localize(
+        this.hass,
+        "auto_update.interval_invalid"
+      );
       return;
     }
     if (days === previous) return;
@@ -163,20 +167,29 @@ export class IconHubDownloadCard extends LitElement {
   _render_status() {
     const status = this.status;
     if (!status) return "";
-    let next = "Automatic updates are off";
-    if (status.running) next = "Update running...";
+    let next = localize(this.hass, "status.off");
+    if (status.running) next = localize(this.hass, "status.running");
     else if (status.auto_update && status.next_update != null)
       next =
         status.next_update * 1000 <= Date.now()
-          ? "Next update: within the next hour"
-          : `Next update: ${formatTime(this.hass, status.next_update)}`;
+          ? localize(this.hass, "status.next_soon")
+          : localize(this.hass, "status.next", {
+              time: formatTime(this.hass, status.next_update),
+            });
     return html`
       <div class="status">
-        <div>Last update: ${formatTime(this.hass, status.last_success)}</div>
+        <div>
+          ${localize(this.hass, "status.last", {
+            time: formatTime(this.hass, status.last_success),
+          })}
+        </div>
         <div>${next}</div>
       </div>
       ${status.error && !status.running && !this.download_error
-        ? html`<ha-alert alert-type="warning" title="Last update failed">
+        ? html`<ha-alert
+            alert-type="warning"
+            title=${localize(this.hass, "status.last_failed")}
+          >
             ${formatTime(this.hass, status.last_attempt)}: ${status.error}
           </ha-alert>`
         : ""}
@@ -186,11 +199,13 @@ export class IconHubDownloadCard extends LitElement {
   _render_check() {
     if (this.check_error)
       return html`<div class="section dim">
-        Could not check for updates: ${this.check_error}
+        ${localize(this.hass, "check.failed", { error: this.check_error })}
       </div>`;
     if (!this.check) {
       return this.checking
-        ? html`<div class="section dim">Checking for updates...</div>`
+        ? html`<div class="section dim">
+            ${localize(this.hass, "check.running")}
+          </div>`
         : "";
     }
     const sets = Object.entries(this.check.sets ?? {});
@@ -200,10 +215,15 @@ export class IconHubDownloadCard extends LitElement {
       <div class="section" id="check">
         <div class="section-header">
           ${outdated
-            ? `Updates available for ${outdated} of ${sets.length} enabled Iconify sets`
-            : `All ${sets.length} enabled Iconify sets are up to date`}
+            ? localize(this.hass, "check.available", {
+                count: outdated,
+                total: sets.length,
+              })
+            : localize(this.hass, "check.none", { total: sets.length })}
           <span class="dim">
-            (checked ${formatTime(this.hass, this.check.checked)})
+            ${localize(this.hass, "check.checked", {
+              time: formatTime(this.hass, this.check.checked),
+            })}
           </span>
         </div>
         ${sets.map(
@@ -213,7 +233,9 @@ export class IconHubDownloadCard extends LitElement {
                 ${set.name} (<span class="prefix">${prefix}:</span>)
               </span>
               <span class="set-info">${this._check_text(set)}</span>
-              <a href=${historyUrl(prefix)} target="_blank">History</a>
+              <a href=${historyUrl(prefix)} target="_blank"
+                >${localize(this.hass, "history")}</a
+              >
             </div>
           `
         )}
@@ -223,10 +245,14 @@ export class IconHubDownloadCard extends LitElement {
 
   // Version and icon count, e.g. "3.51.0 → 3.52.0 · 6510 → 6545 icons (+35)"
   _check_text(set: SetCheck) {
-    if (!set.downloaded)
+    const icons = (count: number | string) =>
+      localize(this.hass, "icons", { count });
+    if (!set.downloaded) {
+      const missing = localize(this.hass, "check.not_downloaded");
       return set.remote_total != null
-        ? `not downloaded yet · ${set.remote_total} icons`
-        : "not downloaded yet";
+        ? `${missing} · ${icons(set.remote_total)}`
+        : missing;
+    }
     const parts: string[] = [];
     if (set.remote_version && set.remote_version !== set.local_version)
       parts.push(`${set.local_version ?? "?"} → ${set.remote_version}`);
@@ -234,16 +260,17 @@ export class IconHubDownloadCard extends LitElement {
     if (set.remote_total !== set.local_total) {
       const diff = (set.remote_total ?? 0) - (set.local_total ?? 0);
       parts.push(
-        `${set.local_total ?? "?"} → ${set.remote_total ?? "?"} icons` +
+        icons(`${set.local_total ?? "?"} → ${set.remote_total ?? "?"}`) +
           (set.local_total != null && set.remote_total != null
             ? ` (${diff > 0 ? "+" : ""}${diff})`
             : "")
       );
     } else if (set.local_total != null) {
-      parts.push(`${set.local_total} icons`);
+      parts.push(icons(set.local_total));
     }
-    if (!set.update_available) parts.push("up to date");
-    return parts.join(" · ") || "update available";
+    if (!set.update_available)
+      parts.push(localize(this.hass, "check.up_to_date"));
+    return parts.join(" · ") || localize(this.hass, "check.update_available");
   }
 
   _render_changes() {
@@ -253,7 +280,7 @@ export class IconHubDownloadCard extends LitElement {
     return html`
       <div class="section" id="changes">
         <div class="section-header">
-          Changes in the last update
+          ${localize(this.hass, "changes.title")}
           <span class="dim"
             >(${formatTime(this.hass, status.changes_time)})</span
           >
@@ -268,15 +295,17 @@ export class IconHubDownloadCard extends LitElement {
                       ? `${set.old_version ?? "?"} → ${set.new_version}: `
                       : ""}${this._changes_text(set)}
                   </summary>
-                  ${this._render_names("New", set.added)}
-                  ${this._render_names("Changed", set.changed)}
-                  ${this._render_names("Removed", set.removed)}
-                  <a href=${historyUrl(prefix)} target="_blank">History</a>
+                  ${this._render_names("changes.added", set.added)}
+                  ${this._render_names("changes.changed", set.changed)}
+                  ${this._render_names("changes.removed", set.removed)}
+                  <a href=${historyUrl(prefix)} target="_blank"
+                    >${localize(this.hass, "history")}</a
+                  >
                 </details>
               `
             )
           : html`<div class="dim">
-              No changes - the enabled sets were already up to date.
+              ${localize(this.hass, "changes.none")}
             </div>`}
       </div>
     `;
@@ -284,25 +313,27 @@ export class IconHubDownloadCard extends LitElement {
 
   _changes_text(set: SetChanges) {
     const parts: [number | undefined, string][] = [
-      [set.added?.count, "new"],
-      [set.changed?.count, "changed"],
-      [set.removed?.count, "removed"],
+      [set.added?.count, "changes.count_added"],
+      [set.changed?.count, "changes.count_changed"],
+      [set.removed?.count, "changes.count_removed"],
     ];
     return (
       parts
         .filter(([count]) => count)
-        .map(([count, label]) => `${count} ${label}`)
-        .join(", ") || "set information updated"
+        .map(([count, key]) => localize(this.hass, key, { count }))
+        .join(", ") || localize(this.hass, "changes.info_only")
     );
   }
 
-  _render_names(label: string, names?: ChangedNames) {
+  _render_names(key: string, names?: ChangedNames) {
     if (!names?.count) return "";
     const more = names.count - names.names.length;
+    const list = names.names.join(", ");
     return html`<div class="names">
-      <b>${label}:</b> ${names.names.join(", ")}${more > 0
-        ? ` and ${more} more`
-        : ""}
+      <b>${localize(this.hass, key)}</b>
+      ${more > 0
+        ? localize(this.hass, "changes.more", { names: list, count: more })
+        : list}
     </div>`;
   }
 
@@ -336,69 +367,79 @@ export class IconHubDownloadCard extends LitElement {
       <ha-card outlined>
         <h1 class="card-header">IconHub</h1>
         <div class="card-content">
-          <ha-alert alert-type="info" title="Safety of external SVG icons">
-            SVG files can contain scripts, event listeners and links to external
-            resources. IconHub removes these from all icons before they are
-            shown. Images embedded in SVG files are removed as well. <br />
+          <ha-alert
+            alert-type="info"
+            title=${localize(this.hass, "safety.title")}
+          >
+            ${localize(this.hass, "safety.text")} <br />
             <br />
 
-            I as the author of this Home Assistant component take no
-            responsibility for the content of the icon sets.
+            ${localize(this.hass, "safety.responsibility")}
           </ha-alert>
 
           <br />
           <ha-settings-row>
-            <span slot="heading">Reload Local Icons</span>
+            <span slot="heading">${localize(this.hass, "reload.title")}</span>
             <span slot="description">
-              Reload icons in the
-              <tt>iconhub</tt>
-              directory<br />
-              (this includes Fontawesome-pro icons if available)
+              ${localizeTemplate(this.hass, "reload.description", {
+                directory: html`<tt>iconhub</tt>`,
+              })}<br />
+              ${localize(this.hass, "reload.fontawesome")}
             </span>
-            <ha-button @click=${() => this._flush_icons()}>Reload</ha-button>
+            <ha-button @click=${() => this._flush_icons()}
+              >${localize(this.hass, "reload.button")}</ha-button
+            >
           </ha-settings-row>
           <br />
 
-          <ha-alert alert-type="info" title="About Iconify icons">
-            <a href="https://iconify.design/">Iconify</a> is a collection of
-            several popular icon sets. An icon set is downloaded from GitHub when
-            you enable it below. Updates are published frequently. With
-            automatic updates on, the enabled sets are updated regularly (every
-            7 days by default) - if an icon seems to be missing, use the Update
-            button to download the latest version right away.
+          <ha-alert
+            alert-type="info"
+            title=${localize(this.hass, "about.title")}
+          >
+            ${localizeTemplate(this.hass, "about.text", {
+              iconify: html`<a href="https://iconify.design/">Iconify</a>`,
+            })}
           </ha-alert>
 
           <ha-settings-row>
-            <span slot="heading">Update Iconify Icons</span>
+            <span slot="heading">${localize(this.hass, "update.title")}</span>
             <span slot="description">
-              Download the latest list of icon sets and the latest version of
-              all enabled sets from
-              <a href="https://github.com/iconify/icon-sets">GitHub</a>.
+              ${localizeTemplate(this.hass, "update.description", {
+                github: html`<a href="https://github.com/iconify/icon-sets"
+                  >GitHub</a
+                >`,
+              })}
             </span>
             <div class="buttons">
               <ha-button
                 id="check-button"
                 .disabled=${this.checking}
                 @click=${() => this._check()}
-                >Check</ha-button
+                >${localize(this.hass, "update.check")}</ha-button
               >
               <ha-button
                 id="download-button"
                 @click=${() => this._download_iconify()}
-                >Update</ha-button
+                >${localize(this.hass, "update.button")}</ha-button
               >
             </div>
           </ha-settings-row>
           ${this.download_error
-            ? html`<ha-alert alert-type="error" title="Update failed">
+            ? html`<ha-alert
+                alert-type="error"
+                title=${localize(this.hass, "update.failed")}
+              >
                 ${this.download_error}
               </ha-alert>`
             : ""}
           <ha-settings-row>
-            <span slot="heading">Automatic Updates</span>
+            <span slot="heading"
+              >${localize(this.hass, "auto_update.title")}</span
+            >
             <span slot="description">
-              Update the list of icon sets and all enabled sets every
-              ${this.status?.update_interval ?? 7} days.
+              ${localize(this.hass, "auto_update.description", {
+                days: this.status?.update_interval ?? 7,
+              })}
             </span>
             <ha-switch
               id="auto-update-switch"
@@ -408,8 +449,12 @@ export class IconHubDownloadCard extends LitElement {
             ></ha-switch>
           </ha-settings-row>
           <ha-settings-row>
-            <span slot="heading">Update Interval</span>
-            <span slot="description">Days between automatic updates</span>
+            <span slot="heading"
+              >${localize(this.hass, "auto_update.interval")}</span
+            >
+            <span slot="description"
+              >${localize(this.hass, "auto_update.interval_description")}</span
+            >
             <!-- A plain input: ha-textfield isn't always loaded in panels -->
             <label class="interval">
               <input
@@ -423,13 +468,13 @@ export class IconHubDownloadCard extends LitElement {
                 .disabled=${!this.status?.auto_update}
                 @change=${(ev) => this._set_interval(ev)}
               />
-              days
+              ${localize(this.hass, "auto_update.days")}
             </label>
           </ha-settings-row>
           ${this.auto_update_error
             ? html`<ha-alert
                 alert-type="error"
-                title="Could not change automatic updates"
+                title=${localize(this.hass, "auto_update.failed")}
               >
                 ${this.auto_update_error}
               </ha-alert>`

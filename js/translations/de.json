@@ -1,0 +1,78 @@
+{
+  "panel_title": "IconHub-Einstellungen",
+  "loading": "Wird geladen …",
+  "never": "nie",
+  "history": "Verlauf",
+  "icons": "{count} Icons",
+  "safety": {
+    "title": "Sicherheit fremder SVG-Icons",
+    "text": "SVG-Dateien können Skripte, Ereignis-Handler und Links zu fremden Adressen enthalten. IconHub entfernt das aus allen Icons, bevor sie angezeigt werden. In SVG-Dateien eingebettete Bilder werden ebenfalls entfernt.",
+    "responsibility": "Als Autor dieser Home-Assistant-Komponente übernehme ich keine Verantwortung für den Inhalt der Icon-Sets."
+  },
+  "reload": {
+    "title": "Lokale Icons neu laden",
+    "description": "Icons im Verzeichnis {directory} neu laden",
+    "fontawesome": "(auch Icons von Fontawesome Pro, falls vorhanden)",
+    "button": "Neu laden"
+  },
+  "about": {
+    "title": "Über Iconify-Icons",
+    "text": "{iconify} ist eine Sammlung vieler beliebter Icon-Sets. Ein Set wird von GitHub geladen, sobald du es unten einschaltest. Neue Versionen erscheinen häufig. Mit automatischen Updates werden die eingeschalteten Sets regelmäßig aktualisiert (standardmäßig alle 7 Tage). Falls ein Icon fehlt, lade mit „Aktualisieren“ sofort die neueste Version."
+  },
+  "update": {
+    "title": "Iconify-Icons aktualisieren",
+    "description": "Lädt die neueste Liste der Icon-Sets und die neueste Version aller eingeschalteten Sets von {github}.",
+    "check": "Prüfen",
+    "button": "Aktualisieren",
+    "failed": "Aktualisierung fehlgeschlagen"
+  },
+  "auto_update": {
+    "title": "Automatische Updates",
+    "description": "Aktualisiert die Liste der Icon-Sets und alle eingeschalteten Sets alle {days} Tage.",
+    "interval": "Abstand der Updates",
+    "interval_description": "Tage zwischen automatischen Updates",
+    "interval_invalid": "Gib eine ganze Zahl von 1 bis 365 ein",
+    "days": "Tage",
+    "failed": "Automatische Updates konnten nicht geändert werden"
+  },
+  "status": {
+    "last": "Letztes Update: {time}",
+    "last_failed": "Letztes Update fehlgeschlagen",
+    "next": "Nächstes Update: {time}",
+    "next_soon": "Nächstes Update: innerhalb der nächsten Stunde",
+    "off": "Automatische Updates sind aus",
+    "running": "Aktualisierung läuft …"
+  },
+  "check": {
+    "running": "Suche nach Updates …",
+    "failed": "Suche nach Updates fehlgeschlagen: {error}",
+    "available": "Updates für {count} von {total} eingeschalteten Iconify-Sets verfügbar",
+    "none": "Alle {total} eingeschalteten Iconify-Sets sind aktuell",
+    "checked": "(geprüft: {time})",
+    "not_downloaded": "noch nicht geladen",
+    "up_to_date": "aktuell",
+    "update_available": "Update verfügbar"
+  },
+  "changes": {
+    "title": "Änderungen beim letzten Update",
+    "none": "Keine Änderungen, die eingeschalteten Sets waren schon aktuell.",
+    "count_added": "{count} neu",
+    "count_changed": "{count} geändert",
+    "count_removed": "{count} entfernt",
+    "info_only": "Angaben zum Set aktualisiert",
+    "added": "Neu:",
+    "changed": "Geändert:",
+    "removed": "Entfernt:",
+    "more": "{names} und {count} weitere"
+  },
+  "sets": {
+    "title": "Icon-Sets",
+    "only_enabled": "Nur eingeschaltete Icon-Sets sind verfügbar.",
+    "refresh": "Lade die Seite neu, nachdem du neue Icon-Sets eingeschaltet hast.",
+    "previews": "Iconify-Sets werden beim Einschalten geladen. Die Vorschau kommt von der Iconify-API.",
+    "by": "von {author}",
+    "downloaded": "Geladen: {time}",
+    "load_failed": "Icon-Sets konnten nicht geladen werden",
+    "change_failed": "Icon-Set konnte nicht geändert werden"
+  }
+}

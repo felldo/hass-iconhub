@@ -140,6 +140,8 @@ pip install -r requirements_test.txt
 python -m pytest     # backend tests
 ```
 
+The texts of the configuration panel are in `js/translations/`. To add a language, copy `en.json`, translate it and list the file in `js/localize.ts`. Texts without a translation are shown in English.
+
 The backend tests replace the parts of Home Assistant that IconHub uses with small stand-ins (see `tests/conftest.py`), so they run without a Home Assistant installation.
 
 To release, publish a GitHub release with a tag like `v2.1.0`. The workflow builds the frontend, runs all tests, sets the version in `manifest.json` from the tag and uploads `iconhub.zip`.

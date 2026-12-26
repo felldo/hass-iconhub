@@ -7,13 +7,15 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 
 const PANEL = fileURLToPath(
   new URL("../../custom_components/iconhub/panel.js", import.meta.url)
 );
+
+const TRANSLATIONS = new URL("../../js/translations/", import.meta.url);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -51,7 +53,7 @@ const STATUS = {
   next_update: 4000000000,
 };
 
-async function setUp(selectResult, handlers = {}, beforeMount = () => {}) {
+async function setUp(selectResult, handlers = {}, beforeMount = () => {}, language) {
   const dom = new JSDOM("<!doctype html><body></body>", {
     runScripts: "outside-only",
     pretendToBeVisual: true,
@@ -65,6 +67,7 @@ async function setUp(selectResult, handlers = {}, beforeMount = () => {}) {
   };
   const messages = [];
   const hass = {
+    locale: language && { language },
     connection: {
       sendMessagePromise: async (msg) => {
         messages.push(msg);
@@ -429,4 +432,60 @@ test("only web links to authors are clickable", async () => {
   assert.ok(!links.some((href) => /^javascript:/i.test(href)), links.join());
   assert.ok(links.includes("https://example.com"));
   assert.match(card.shadowRoot.textContent, /Evil/);
+});
+
+test("the panel is shown in the user's language", async () => {
+  const handlers = {
+    "iconhub/iconify_status": () => ({
+      ...STATUS,
+      changes: {
+        "set-a": {
+          name: "Set A",
+          old_version: "1.1",
+          new_version: "1.2",
+          added: { count: 5, names: ["n1", "n2", "n3"] },
+          changed: { count: 0, names: [] },
+          removed: { count: 1, names: ["gone"] },
+        },
+      },
+      changes_time: 1700000000,
+    }),
+    "iconhub/iconify_check": () => CHECK,
+  };
+  // "de-CH" falls back to "de"
+  for (const language of ["de", "de-CH"]) {
+    const { panel, card, download } = await setUp(() => null, handlers, undefined, language);
+    const text = (el) => el.shadowRoot.textContent.replace(/\s+/g, " ");
+    assert.match(text(panel), /IconHub-Einstellungen/);
+    assert.match(text(card), /10 Icons von Someone - https:\/\/example\.com/);
+    assert.match(text(download), /Icons im Verzeichnis iconhub neu laden/);
+    assert.match(text(download), /1\.1 → 1\.2: 5 neu, 1 entfernt/);
+    assert.match(text(download), /Neu: n1, n2, n3 und 2 weitere/);
+    assert.match(text(download), /10 → 45 Icons \(\+35\)/);
+    assert.match(text(download), /3 Icons · aktuell/);
+    // Links inside of a sentence stay links
+    const links = [...download.shadowRoot.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    assert.ok(links.includes("https://iconify.design/"));
+    assert.ok(links.includes("https://github.com/iconify/icon-sets"));
+  }
+});
+
+test("languages without a translation are shown in English", async () => {
+  const { card, download } = await setUp(() => null, {}, undefined, "xx");
+  assert.match(download.shadowRoot.textContent, /Update Iconify Icons/);
+  assert.match(card.shadowRoot.textContent, /Only enabled icon sets will be available/);
+});
+
+test("translations have the same texts and placeholders as English", () => {
+  const flatten = (node, prefix = "") =>
+    Object.entries(node).flatMap(([key, value]) =>
+      typeof value === "string"
+        ? [`${prefix}${key} ${(value.match(/{\w+}/g) ?? []).sort().join(" ")}`]
+        : flatten(value, `${prefix}${key}.`)
+    );
+  const read = (file) => flatten(JSON.parse(readFileSync(new URL(file, TRANSLATIONS), "utf8")));
+  const english = read("en.json").sort();
+  for (const file of readdirSync(TRANSLATIONS)) {
+    assert.deepEqual(read(file).sort(), english, file);
+  }
 });

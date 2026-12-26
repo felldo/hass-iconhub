@@ -2,6 +2,7 @@ import { LitElement, html, css } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { formatTime, historyUrl, renderIconHTML, webUrl } from "../helpers";
+import { localize, localizeTemplate } from "../localize";
 
 @customElement("iconhub-icon")
 class IconHubIcon extends LitElement {
@@ -137,16 +138,16 @@ export class IconHubSelectSetCard extends LitElement {
   render() {
     return html`
       <ha-card outlined>
-        <h1 class="card-header">Icon sets</h1>
+        <h1 class="card-header">${localize(this.hass, "sets.title")}</h1>
         <div class="card-content">
-          <p>Only enabled icon sets will be available.</p>
-          <p>Remember to refresh your browser after enabling new icon sets.</p>
-          <p>
-            Iconify icon sets are downloaded when you enable them. The previews
-            are loaded from the Iconify API.
-          </p>
+          <p>${localize(this.hass, "sets.only_enabled")}</p>
+          <p>${localize(this.hass, "sets.refresh")}</p>
+          <p>${localize(this.hass, "sets.previews")}</p>
           ${this.error
-            ? html`<ha-alert alert-type="error" title="Could not change icon set">
+            ? html`<ha-alert
+                alert-type="error"
+                title=${localize(this.hass, "sets.change_failed")}
+              >
                 ${this.error}
               </ha-alert>`
             : ""}
@@ -163,21 +164,29 @@ export class IconHubSelectSetCard extends LitElement {
                 </span>
                 <span slot="description">
                   <div>
-                    ${set.total} icons
+                    ${localize(this.hass, "icons", { count: set.total })}
                     ${set.author
-                      ? html`by
-                        ${set.author.name}${webUrl(set.author.url)
-                          ? html` -
-                              <a href="${set.author.url}" target="_blank">
-                                ${set.author.url}
-                              </a>`
-                          : ""}`
+                      ? localizeTemplate(this.hass, "sets.by", {
+                          author: html`${set.author.name}${webUrl(
+                            set.author.url
+                          )
+                            ? html` -
+                                <a href="${set.author.url}" target="_blank">
+                                  ${set.author.url}
+                                </a>`
+                            : ""}`,
+                        })
                       : ""}
                   </div>
                   ${set.active && set.downloaded
                     ? html`<div class="downloaded">
-                        Downloaded ${formatTime(this.hass, set.downloaded)} -
-                        <a href=${historyUrl(prefix)} target="_blank">History</a>
+                        ${localize(this.hass, "sets.downloaded", {
+                          time: formatTime(this.hass, set.downloaded),
+                        })}
+                        -
+                        <a href=${historyUrl(prefix)} target="_blank"
+                          >${localize(this.hass, "history")}</a
+                        >
                       </div>`
                     : ""}
                   ${set.sample_names?.length

@@ -1,0 +1,78 @@
+{
+  "panel_title": "IconHub Settings",
+  "loading": "Loading...",
+  "never": "never",
+  "history": "History",
+  "icons": "{count} icons",
+  "safety": {
+    "title": "Safety of external SVG icons",
+    "text": "SVG files can contain scripts, event listeners and links to external resources. IconHub removes these from all icons before they are shown. Images embedded in SVG files are removed as well.",
+    "responsibility": "I as the author of this Home Assistant component take no responsibility for the content of the icon sets."
+  },
+  "reload": {
+    "title": "Reload Local Icons",
+    "description": "Reload icons in the {directory} directory",
+    "fontawesome": "(this includes Fontawesome-pro icons if available)",
+    "button": "Reload"
+  },
+  "about": {
+    "title": "About Iconify icons",
+    "text": "{iconify} is a collection of several popular icon sets. An icon set is downloaded from GitHub when you enable it below. Updates are published frequently. With automatic updates on, the enabled sets are updated regularly (every 7 days by default) - if an icon seems to be missing, use the Update button to download the latest version right away."
+  },
+  "update": {
+    "title": "Update Iconify Icons",
+    "description": "Download the latest list of icon sets and the latest version of all enabled sets from {github}.",
+    "check": "Check",
+    "button": "Update",
+    "failed": "Update failed"
+  },
+  "auto_update": {
+    "title": "Automatic Updates",
+    "description": "Update the list of icon sets and all enabled sets every {days} days.",
+    "interval": "Update Interval",
+    "interval_description": "Days between automatic updates",
+    "interval_invalid": "Enter a whole number of days from 1 to 365",
+    "days": "days",
+    "failed": "Could not change automatic updates"
+  },
+  "status": {
+    "last": "Last update: {time}",
+    "last_failed": "Last update failed",
+    "next": "Next update: {time}",
+    "next_soon": "Next update: within the next hour",
+    "off": "Automatic updates are off",
+    "running": "Update running..."
+  },
+  "check": {
+    "running": "Checking for updates...",
+    "failed": "Could not check for updates: {error}",
+    "available": "Updates available for {count} of {total} enabled Iconify sets",
+    "none": "All {total} enabled Iconify sets are up to date",
+    "checked": "(checked {time})",
+    "not_downloaded": "not downloaded yet",
+    "up_to_date": "up to date",
+    "update_available": "update available"
+  },
+  "changes": {
+    "title": "Changes in the last update",
+    "none": "No changes - the enabled sets were already up to date.",
+    "count_added": "{count} new",
+    "count_changed": "{count} changed",
+    "count_removed": "{count} removed",
+    "info_only": "set information updated",
+    "added": "New:",
+    "changed": "Changed:",
+    "removed": "Removed:",
+    "more": "{names} and {count} more"
+  },
+  "sets": {
+    "title": "Icon sets",
+    "only_enabled": "Only enabled icon sets will be available.",
+    "refresh": "Remember to refresh your browser after enabling new icon sets.",
+    "previews": "Iconify icon sets are downloaded when you enable them. The previews are loaded from the Iconify API.",
+    "by": "by {author}",
+    "downloaded": "Downloaded {time}",
+    "load_failed": "Could not load icon sets",
+    "change_failed": "Could not change icon set"
+  }
+}

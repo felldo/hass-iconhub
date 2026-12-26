@@ -1,6 +1,7 @@
 import { LitElement, html, css, PropertyValues } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { loadConfigDashboard } from "../helpers.js";
+import { localize } from "../localize";
 
 import "./download-card";
 import "./select-set-card";
@@ -45,7 +46,7 @@ class IconHubPanel extends LitElement {
           .hass=${this.hass}
           .narrow=${this.narrow}
         ></ha-menu-button>
-        <div slot="title">IconHub Settings</div>
+        <div slot="title">${localize(this.hass, "panel_title")}</div>
 
         <ha-config-section .narrow=${this.narrow} full-width>
           <iconhub-download-card
@@ -64,10 +65,13 @@ class IconHubPanel extends LitElement {
             : html`<ha-card outlined
                 ><div class="card-content">
                   ${this.error
-                    ? html`<ha-alert alert-type="error" title="Could not load icon sets">
+                    ? html`<ha-alert
+                        alert-type="error"
+                        title=${localize(this.hass, "sets.load_failed")}
+                      >
                         ${this.error}
                       </ha-alert>`
-                    : html`<p>Loading...</p>`}
+                    : html`<p>${localize(this.hass, "loading")}</p>`}
                 </div></ha-card
               >`}
         </ha-config-section>

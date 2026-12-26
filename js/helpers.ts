@@ -1,4 +1,5 @@
 import { iconToSVG, iconToHTML } from "@iconify/utils";
+import { localize } from "./localize";
 import { sanitizeSVG } from "./sanitize";
 
 export async function hass_base_el() {
@@ -93,4 +94,4 @@ export const formatTime = (hass, seconds?: number | null) =>
         hour: "2-digit",
         minute: "2-digit",
       })
-    : "never";
+    : localize(hass, "never");
